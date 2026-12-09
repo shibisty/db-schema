@@ -1,0 +1,19 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* The blueprint editor is embedded as the canvas of the schema, so its script-oriented
+   chrome is hidden: the "Done" button, the script name field and the kind badge. */
+.dbs-canvas .bpe-tbtn.is-primary,
+.dbs-canvas .bpe-name,
+.dbs-canvas .bpe-badge {
+  display: none;
+}

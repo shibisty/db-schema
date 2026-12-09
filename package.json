@@ -1,0 +1,32 @@
+{
+  "name": "dbschema-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@blueprintsjs/core": "^1.0.0",
+    "@blueprintsjs/db": "file:../../npm/blueprintsjs/packages/db",
+    "@blueprintsjs/editor": "^1.0.0",
+    "@primer/octicons-react": "^19.31.0",
+    "@primer/react": "^36.27.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sql-formatter": "^15.8.2",
+    "styled-components": "^5.3.11"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.0.3",
+    "jsdom": "^25.0.1",
+    "oxlint": "^1.71.0",
+    "vite": "^8.1.1"
+  }
+}
