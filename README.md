@@ -1,131 +1,135 @@
 # DB Schema Designer
 
-Русский · [English version](README.en.md)
+[Русская версия](README.md) · English
 
-Редактор схем баз данных. Схема описывается текстом на DBML-подобном языке (слева),
-рисуется как граф таблиц и связей на **blueprintsjs** (по центру) и экспортируется в
-**SQL** и **Laravel migrations** (справа). Схему можно править и текстом, и мышью на графе —
-обе стороны всегда совпадают.
+An editor for database schemas. The schema is written as text in a DBML-like language (left pane),
+drawn as a graph of tables and relations with **blueprintsjs** (centre) and exported to
+**SQL** and **Laravel migrations** (right). You can edit the schema as text or with the mouse on the
+graph — the two always stay in sync.
 
 ```
 ┌──────────────────────── top menu: Add table · Open · Download · Example ────────────┐
 ├──────────────┬─────────────────────────────────────────────┬────────────────────────┤
 │  Schema DSL  │   Blueprints (blueprintsjs GraphEditor)     │  Export                │
-│  (язык       │   таблица = блок, поле = строка,            │  SQL | Laravel         │
-│   схемы)     │   foreign key = провод                      │  migrations            │
+│  (schema     │   table = block, field = row,               │  SQL | Laravel         │
+│   language)  │   foreign key = wire                        │  migrations            │
 └──────────────┴─────────────────────────────────────────────┴────────────────────────┘
 ```
 
-Встроенный пример (интернет-магазин), светлая и тёмная темы, английский и русский интерфейс
-(снимки сделаны в окне 2560×1300 — в узком окне граф подгоняется под ширину центральной панели и
-выглядит мельче):
+The built-in example (an online shop) in the light and dark themes, English and Russian UI
+(captured in a 2560×1300 window — in a narrow window the graph is fitted to the width of the centre
+pane and looks smaller):
 
-| Светлая тема, EN | Тёмная тема, EN |
+| Light theme, EN | Dark theme, EN |
 |---|---|
-| ![Светлая тема, английский](docs/screenshots/schema-day-en.png) | ![Тёмная тема, английский](docs/screenshots/schema-night-en.png) |
-| **Светлая тема, RU** | **Тёмная тема, RU** |
-| ![Светлая тема, русский](docs/screenshots/schema-day-ru.png) | ![Тёмная тема, русский](docs/screenshots/schema-night-ru.png) |
+| ![Light theme, English](docs/screenshots/schema-day-en.png) | ![Dark theme, English](docs/screenshots/schema-night-en.png) |
+| **Light theme, RU** | **Dark theme, RU** |
+| ![Light theme, Russian](docs/screenshots/schema-day-ru.png) | ![Dark theme, Russian](docs/screenshots/schema-night-ru.png) |
 
-Границы панелей двигаются мышью. Текст и положение таблиц запоминаются в `localStorage`
-(ключ `dbschema:v1`); кнопка «Пример» в верхнем меню возвращает пример схемы. Справа в верхнем
-меню — переключатели языка (EN / RU) и темы (светлая / тёмная).
+The panel borders can be dragged. The text and the position of the tables are kept in `localStorage`
+(key `dbschema:v1`); the "Example" button in the top menu restores the example schema. On the right of
+the top menu are the language (EN / RU) and theme (light / dark) switches.
 
-Стек: Vite + React 18 + [Primer](https://primer.style/) (`@primer/react` 36), графовый редактор —
-[`@blueprintsjs/editor`](https://www.npmjs.com/package/@blueprintsjs/editor) и [`@blueprintsjs/core`](https://www.npmjs.com/package/@blueprintsjs/core) с npm, ноды схемы — пакет `@blueprintsjs/db` из монорепо, форматирование SQL — `sql-formatter` через код из
-проекта `formatter`.
+Stack: Vite + React 18 + [Primer](https://primer.style/) (`@primer/react` 36). The graph editor is
+[`@blueprintsjs/editor`](https://www.npmjs.com/package/@blueprintsjs/editor) and
+[`@blueprintsjs/core`](https://www.npmjs.com/package/@blueprintsjs/core) from npm; the schema nodes are the
+`@blueprintsjs/db` package from the monorepo; SQL is formatted with `sql-formatter` through code taken from the
+`formatter` project.
 
-## Запуск
+## Getting started
 
-Плагин blueprints переделан в набор пакетов под скоупом `@blueprintsjs` (монорепо
-`C:\OSPanel6\home\npm\blueprintsjs`, старый пакет `blueprintsjs` — только 0.x):
+The blueprints plugin was reworked into a set of packages under the `@blueprintsjs` scope (the monorepo is
+`C:\OSPanel6\home\npm\blueprintsjs`; the old unscoped `blueprintsjs` package is 0.x only):
 
-| Пакет | Откуда | Зачем |
+| Package | From | What for |
 |---|---|---|
-| `@blueprintsjs/core` | npm, `^1.0.0` | модель графа, `GraphState`, реестр нод |
-| `@blueprintsjs/editor` | npm, `^1.0.0` | сам редактор графа (DOM + SVG) |
-| `@blueprintsjs/db` | монорепо, `packages/db` | **модуль нод схемы БД**: нода `db.table`, пины-поля, ссылки-провода, расширение редактора и переводы |
+| `@blueprintsjs/core` | npm, `^1.0.0` | the graph model, `GraphState`, the node registry |
+| `@blueprintsjs/editor` | npm, `^1.0.0` | the graph editor itself (DOM + SVG) |
+| `@blueprintsjs/db` | monorepo, `packages/db` | **the nodes of the schema editor**: the `db.table` node, field pins, reference wires, the editor extension and translations |
 
-`@blueprintsjs/db` пока не опубликован, поэтому в `package.json` он указан путём:
-`"@blueprintsjs/db": "file:../../npm/blueprintsjs/packages/db"`, а `.npmrc` содержит `install-links=true`
-(npm копирует пакет в `node_modules`, и `core`/`editor` у приложения и у `db` — одни и те же). Порядок:
+`@blueprintsjs/db` is not published yet, so `package.json` points to it by path:
+`"@blueprintsjs/db": "file:../../npm/blueprintsjs/packages/db"`, and `.npmrc` contains `install-links=true`
+(npm copies the package into `node_modules`, so the app and `db` share one `core` / `editor`). Order:
 
 ```
-cd C:\OSPanel6\home\npm\blueprintsjs && npm install && npm run build   # собрать packages/db/dist
+cd C:\OSPanel6\home\npm\blueprintsjs && npm install && npm run build   # builds packages/db/dist
 cd C:\OSPanel6\home\web\dbschema-app && npm install
 ```
 
-После правок в `packages/db` — снова `npm run build` в монорепо и `npm install` в приложении. Когда пакет
-опубликован (`npm run release` в монорепо), замените путь на `"^1.0.0"` и уберите `.npmrc`.
+After changing `packages/db`, run `npm run build` in the monorepo and `npm install` in the app again. Once the
+package is published (`npm run release` in the monorepo), replace the path with `"^1.0.0"` and delete `.npmrc`.
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # сборка в dist/
-npm test           # тесты (см. ниже)
+npm run build      # build into dist/
+npm test           # tests (see below)
 ```
 
-## Язык и тема
+## Language and theme
 
-**Язык интерфейса — русский или английский.** Первый раз выбирается по языку браузера
-(`ru*` → русский, иначе английский), дальше запоминается (`dbschema:lang`). Переводится всё:
-меню, панели, подсказки, подписи кнопок, сообщения об ошибках разбора и проверки схемы, а также сам
-редактор графа (палитра, панель настроек, «Problems» — словарь `ru` редактора плюс `ru` из `@blueprintsjs/db`
-для блока таблицы). Редактор берёт тексты один раз при создании, поэтому при смене языка он
-пересоздаётся из текущей схемы (положение таблиц и комментарии сохраняются).
+**The UI language is Russian or English.** The first time it is chosen from the browser language
+(`ru*` → Russian, otherwise English); after that it is remembered (`dbschema:lang`). Everything is
+translated: menus, panels, hints, button labels, parse and validation messages, and the graph editor itself
+(palette, settings panel, "Problems" — the editor's `ru` dictionary plus the `ru` of `@blueprintsjs/db` for the
+table block). The editor takes its texts once, when it is created, so changing the language re-creates it from
+the current schema (table positions and comments are kept).
 
-**Тема — светлая или тёмная.** Первый раз выбирается по настройке системы
-(`prefers-color-scheme`), дальше запоминается (`dbschema:theme`). Переключается без пересоздания
-графа и меняет: интерфейс Primer, подсветку SQL (палитры `day`/`night` из проекта `formatter`),
-цвет нативных полос прокрутки и сам граф. У `@blueprintsjs/editor` есть собственные темы
-(`dark` / `light`, атрибут `data-theme`), так что граф переключается через `editor.setTheme()` без
-пересоздания; своей раскраски приложению больше не нужно (раньше светлая тема строилась из тёмной таблицы
-стилей, файл `editorTheme.js` удалён). Цвета можно переопределить CSS-переменными `--bpe-*`.
+**The theme is light or dark.** The first time it follows the system setting (`prefers-color-scheme`); after
+that it is remembered (`dbschema:theme`). It switches without re-creating the graph and changes the Primer UI,
+the SQL highlighting (the `day` / `night` palettes from the `formatter` project), the colour of the native
+scrollbars and the graph. `@blueprintsjs/editor` has its own themes (`dark` / `light`, the `data-theme`
+attribute), so the graph is switched with `editor.setTheme()` and the app needs no colours of its own (the light
+theme used to be derived from the dark stylesheet; `editorTheme.js` is gone). Colours can be overridden with the
+`--bpe-*` CSS variables.
 
-**Добавить язык.** Нужны: словарь в `src/i18n/translations.js` (и код языка в `LOCALES`), правила
-перевода сообщений в `src/i18n/issues.js`, словарь блока таблицы в `@blueprintsjs/db/locales` (есть `ru` и `uk`; новый язык — файл рядом) и
-словарь самого редактора (в `@blueprintsjs/editor/locales` уже есть `ru` и `uk`), собираются в `src/i18n/editorText.js`. Тест `test/i18n.test.js` проверяет, что у каждого
-ключа есть перевод, а каждое сообщение разбора и проверки схемы переводится.
+**Adding a language.** You need: a dictionary in `src/i18n/translations.js` (and the language code in
+`LOCALES`), message translation rules in `src/i18n/issues.js`, the dictionary of the table block in
+`@blueprintsjs/db/locales` (`ru` and `uk` exist; a new language is one more file next to them) and the editor's
+own dictionary (`@blueprintsjs/editor/locales` already has `ru` and `uk`); they are combined in
+`src/i18n/editorText.js`. `test/i18n.test.js` checks that every key is translated and that every parse and
+validation message has a translation.
 
-> Сообщения об ошибках формируются на английском (на этом строятся тесты) и переводятся при показе
-> по шаблонам из `issues.js`; сообщение, под которое нет шаблона, показывается как есть.
+> Error messages are produced in English (the tests rely on that) and translated when shown, using the
+> templates in `issues.js`; a message without a template is shown as it is.
 
-## Работа на графе
+## Working on the graph
 
-Граф — это `GraphEditor` из `@blueprintsjs/editor` в режиме `embedded` с расширением `dbEditor()`; его горячие клавиши и жесты описаны в
-`docs/editor.md` монорепо (панорама — правая кнопка или `Space` + перетаскивание, зум — колесо,
-отмена — `Ctrl+Z`, `Ctrl+Y`, комментарий вокруг выделенного — `C` и т. д.).
+The graph is a `GraphEditor` from `@blueprintsjs/editor` in `embedded` mode with the `dbEditor()` extension; its
+shortcuts and gestures are described in `docs/editor.md` of the monorepo (pan — right mouse button or `Space` +
+drag, zoom — wheel, undo — `Ctrl+Z`, `Ctrl+Y`, a comment around the selection — `C`, and so on).
 
-**Таблица — это один блок `Table`.** Его можно добавить из палитры слева, двойным кликом/правой
-кнопкой по полотну (поиск) или кнопкой «Add table» в верхнем меню.
+**A table is one `Table` block.** Add it from the palette on the left, by double-clicking / right-clicking the
+canvas (search) or with the "Add table" button in the top menu.
 
-- Каждое **поле** — строка блока с двумя пинами. Слева (вход) — имя поля, справа (выход) — тип и
-  флаги: `pk`, `uq` (unique), `nn` (not null), `ai` (increment).
-- Заголовок блока — имя таблицы, под ним — заметка (`Note`).
-- Настройки выбранного блока — в панели справа от графа:
-  - **Table name** — имя (допустимы буквы, цифры, `_`; остальное заменяется на `_`);
-  - **Note** — описание таблицы;
-  - **Fields** — по одному полю в строке, тот же синтаксис, что в DSL: `name type [pk, unique, …]`;
-  - **Indexes** — по одному индексу в строке: `email [unique]`, `(a, b) [name: 'idx_ab']`.
+- Every **field** is a row of the block with two pins. On the left (input) is the field name, on the right
+  (output) the type and flags: `pk`, `uq` (unique), `nn` (not null), `ai` (increment).
+- The block header is the table name, the note (`Note`) is under it.
+- The settings of the selected block are in the panel to the right of the graph:
+  - **Table name** — the name (letters, digits and `_` are allowed; anything else becomes `_`);
+  - **Note** — the table description;
+  - **Fields** — one field per line, the same syntax as in the DSL: `name type [pk, unique, …]`;
+  - **Indexes** — one index per line: `email [unique]`, `(a, b) [name: 'idx_ab']`.
 
-**Связь (foreign key) — это провод от родительского поля к дочернему.** Потяните провод от
-правого пина (типа) поля, на которое ссылаются (`categories.id`), к левому пину (имени)
-поля-ссылки (`products.category_id`). Так провод читается как «значение идёт отсюда сюда»:
+**A relation (foreign key) is a wire from the parent field to the child field.** Drag a wire from the right
+pin (the type) of the referenced field (`categories.id`) to the left pin (the name) of the referencing field
+(`products.category_id`). That way a wire reads as "the value goes from here to there":
 
-- у колонки одна ссылка: новый провод в тот же вход заменяет прежний;
-- одно родительское поле может питать сколько угодно дочерних;
-- удалить связь: выделить провод и `Delete`, либо `Alt`+клик по пину или проводу.
+- a column has exactly one reference: a new wire into the same input replaces the old one;
+- one parent field can feed any number of child fields;
+- to delete a relation, select the wire and press `Delete`, or `Alt`+click a pin or a wire.
 
-Родительские таблицы при авто-раскладке оказываются левее дочерних.
+With the automatic layout, parent tables end up to the left of their children.
 
-Панель «Problems» редактора (кнопка `⚠` сверху) показывает ошибки схемы: нечитаемые строки
-в `Fields`, повторяющиеся таблицы и поля, индексы по несуществующим полям, таблицы без первичного
-ключа. Проверок «для скриптов» («нет событий», «не подключено к событию») в новом редакторе нет — схему проверяет
-приложение, а редактор добавляет только свои структурные проверки.
+The editor's "Problems" panel (the `⚠` button at the top) shows schema problems: unreadable lines in
+`Fields`, duplicate tables and fields, indexes on missing fields, tables without a primary key. The checks the
+old editor made for scripts ("no events", "not connected to an event") do not exist in the new one — the
+schema is checked by the app, and the editor only adds its structural checks.
 
-## Язык схемы (DSL)
+## The schema language (DSL)
 
-Диалект [DBML](https://dbml.dbdiagram.io/). Разбор — `src/dsl/parser.js`, запись обратно —
-`src/dsl/serializer.js`, проверки — `src/dsl/validate.js`.
+A dialect of [DBML](https://dbml.dbdiagram.io/). Parsing is `src/dsl/parser.js`, writing back is
+`src/dsl/serializer.js`, checks are `src/dsl/validate.js`.
 
 ```dbml
 // e-commerce
@@ -155,40 +159,39 @@ Records categories (id, name) {
 }
 ```
 
-Полный пример (интернет-магазин) лежит в `src/dsl/sampleSchema.js` — это схема, которая загружается
-по умолчанию.
+The full example (an online shop) is in `src/dsl/sampleSchema.js` — it is the schema loaded by default.
 
-### Таблицы и поля
+### Tables and fields
 
 ```dbml
-Table <имя> {
-  <поле> <тип> [атрибуты]
-  indexes { … }          // необязательно
-  Note: 'описание'       // необязательно
+Table <name> {
+  <field> <type> [attributes]
+  indexes { … }          // optional
+  Note: 'description'    // optional
 }
 ```
 
-Имена таблиц и полей — `[A-Za-z0-9_]+`. Атрибуты — в квадратных скобках через запятую:
+Table and field names are `[A-Za-z0-9_]+`. Attributes go in square brackets, separated by commas:
 
-| Атрибут | Значение |
+| Attribute | Meaning |
 |---|---|
-| `pk` (или `primary key`) | первичный ключ; несколько `pk` в таблице дают составной ключ |
-| `unique` | уникальное значение |
-| `not null` | обязательное поле. **Без него поле допускает `NULL`** (и в SQL, и в Laravel) |
-| `null` | явное «может быть NULL» (это и так значение по умолчанию) |
-| `increment` (или `autoincrement`) | автоинкремент |
-| `note: 'текст'` | комментарий к полю (`COMMENT` в SQL, `->comment()` в Laravel) |
-| `ref: > таблица.поле` | внешний ключ: **это поле ссылается на** `таблица.поле` |
-| `ref: < таблица.поле` | наоборот: на это поле ссылается `таблица.поле` |
+| `pk` (or `primary key`) | primary key; several `pk` fields in a table make a composite key |
+| `unique` | a unique value |
+| `not null` | a required field. **Without it the field allows `NULL`** (in both SQL and Laravel) |
+| `null` | an explicit "may be NULL" (which is the default anyway) |
+| `increment` (or `autoincrement`) | auto-increment |
+| `note: 'text'` | a column comment (`COMMENT` in SQL, `->comment()` in Laravel) |
+| `ref: > table.field` | a foreign key: **this field references** `table.field` |
+| `ref: < table.field` | the opposite: `table.field` references this field |
 
-Поле может ссылаться только на одно другое поле. `ref: <` при разборе превращается в обычную
-ссылку `>` на другом поле (`users.id [ref: < posts.user_id]` ≡ `posts.user_id [ref: > users.id]`),
-поэтому при перезаписи текста с графа она будет записана в форме `>`. Связь «один к одному»
-(`ref: -`) не поддерживается — разбор сообщит об ошибке.
+A field can reference only one other field. When parsed, `ref: <` becomes an ordinary `>` reference on the other
+field (`users.id [ref: < posts.user_id]` ≡ `posts.user_id [ref: > users.id]`), so when the text is rewritten
+from the graph it is written in the `>` form. A one-to-one relation (`ref: -`) is not supported — the parser
+reports an error.
 
-### Типы
+### Types
 
-Тип — имя с необязательными аргументами: `varchar`, `varchar(100)`, `decimal(8,2)`. Регистр не важен.
+A type is a name with optional arguments: `varchar`, `varchar(100)`, `decimal(8,2)`. Case does not matter.
 
 | DSL | SQL | Laravel |
 |---|---|---|
@@ -196,32 +199,32 @@ Table <имя> {
 | `bigint` / `smallint` / `tinyint` | `BIGINT` / `SMALLINT` / `TINYINT` | `bigInteger` / `smallInteger` / `tinyInteger` |
 | `varchar`, `varchar(n)` | `VARCHAR(255)` / `VARCHAR(n)` | `string('x')` / `string('x', n)` |
 | `char`, `char(n)` | `CHAR(1)` / `CHAR(n)` | `char` |
-| `text` / `mediumtext` / `longtext` | то же | `text` / `mediumText` / `longText` |
+| `text` / `mediumtext` / `longtext` | the same | `text` / `mediumText` / `longText` |
 | `decimal`, `decimal(p,s)` | `DECIMAL(10,2)` / `DECIMAL(p,s)` | `decimal('x')` / `decimal('x', p, s)` |
-| `float` / `double` | то же | `float` / `double` |
+| `float` / `double` | the same | `float` / `double` |
 | `boolean`, `bool` | `TINYINT(1)` | `boolean` |
-| `date` / `datetime` / `timestamp` / `time` | то же | `date` / `dateTime` / `timestamp` / `time` |
+| `date` / `datetime` / `timestamp` / `time` | the same | `date` / `dateTime` / `timestamp` / `time` |
 | `json` | `JSON` | `json` |
 | `uuid` | `CHAR(36)` | `uuid` |
 | `enum` | `VARCHAR(255)` | `string` |
-| любой другой | как написано, в верхнем регистре | `$table->addColumn('тип', 'x')` |
+| anything else | as written, upper-cased | `$table->addColumn('type', 'x')` |
 
-Таблица соответствий — в `src/dsl/types.js`; добавьте строку, и она появится во всех экспортах.
+The mapping table is in `src/dsl/types.js`; add a row and it appears in every export.
 
-### Индексы
+### Indexes
 
 ```dbml
 indexes {
-  email [unique]                          // один столбец
-  (user_id, created_at)                   // составной
-  (a, b) [unique, name: 'uniq_a_b']       // с настройками
+  email [unique]                          // one column
+  (user_id, created_at)                   // composite
+  (a, b) [unique, name: 'uniq_a_b']       // with settings
 }
 ```
 
-Настройки: `unique`, `name: '…'`. Без имени индекс называется `idx_<таблица>_<поля>`
-(`uniq_…` для unique). Поля индекса должны существовать в таблице.
+Settings: `unique`, `name: '…'`. Without a name an index is called `idx_<table>_<columns>`
+(`uniq_…` for unique). The columns of an index must exist in the table.
 
-### Данные (`Records`)
+### Data (`Records`)
 
 ```dbml
 Records categories (id, name) {
@@ -230,15 +233,15 @@ Records categories (id, name) {
 }
 ```
 
-Значения — через запятую, в порядке столбцов: строки в одинарных кавычках (`\'` — кавычка внутри),
-числа, `true`/`false`, `null`. Данные идут только в `INSERT` в SQL-экспорте (в Laravel-миграции они
-не попадают). Блоки выводятся родительскими таблицами вперёд, в каком бы порядке вы их ни написали.
+Values are comma-separated, in column order: strings in single quotes (`\'` is a quote inside one), numbers,
+`true` / `false`, `null`. Data goes only into the `INSERT` statements of the SQL export (it does not reach the
+Laravel migrations). Blocks are emitted parent tables first, in whatever order you wrote them.
 
-### Комментарии
+### Comments
 
-`// до конца строки`, в любом месте, кроме внутри строки в кавычках.
+`// until the end of the line`, anywhere except inside a quoted string.
 
-### Грамматика
+### Grammar
 
 ```
 schema    = { table | records } ;
@@ -257,136 +260,134 @@ row       = value { "," value } ;
 value     = string | number | "true" | "false" | "null" ;
 ```
 
-### Ошибки
+### Errors
 
-Разбор не останавливается на ошибке: нечитаемая строка пропускается, остальной текст
-разбирается дальше. Ошибки и предупреждения перечислены под текстом (клик переходит к строке) и
-отмечены красным номером строки. Проверяется: синтаксис, неизвестные атрибуты, повторяющиеся
-таблицы и поля, ссылки на несуществующие таблицы и поля, индексы по несуществующим полям, таблицы
-без полей или без первичного ключа (предупреждение), `Records` для несуществующей таблицы или поля и
-строки с неверным числом значений. Если в схеме есть ошибки, над экспортом показывается
-предупреждение: результат может быть неполным.
+Parsing does not stop at an error: an unreadable line is skipped and the rest of the text is parsed on.
+Errors and warnings are listed under the text (a click jumps to the line) and marked with a red line number.
+What is checked: syntax, unknown attributes, duplicate tables and fields, references to missing tables and
+fields, indexes on missing fields, tables without fields or without a primary key (a warning), `Records` for a
+missing table or field, and rows with the wrong number of values. If the schema has errors, a warning is shown
+above the export: the result may be incomplete.
 
-## Как связаны текст и граф
+## How the text and the graph are connected
 
-Единственный источник истины — **текст DSL**. Из него получается схема, а из схемы — граф.
+The only source of truth is the **DSL text**. A schema is built from it, and the graph from the schema.
 
-- **Печатаете в тексте** → через 250 мс схема сравнивается с тем, что показано на графе, и, если она
-  изменилась, граф пересоздаётся. Положение таблиц, комментарии-рамки и масштаб сохраняются;
-  новые таблицы ставятся правее остальных.
-- **Правите граф** (блок, поле, провод, имя) → граф превращается в схему, схема записывается в текст.
-  `Records` сохраняются; при переименовании таблицы данные переезжают за ней.
-- **Только двигаете таблицы** или рисуете рамки → текст **не** перезаписывается.
+- **You type in the text** → after 250 ms the schema is compared with what the graph shows and, if it
+  changed, the graph is re-created. Table positions, comment frames and zoom are kept; new tables are placed to
+  the right of the others.
+- **You edit the graph** (a block, a field, a wire, a name) → the graph is turned into a schema and the schema is
+  written to the text. `Records` are kept; when a table is renamed its data moves with it.
+- **You only move tables** or draw frames → the text is **not** rewritten.
 
-Что важно знать: когда правка на графе меняет схему, текст записывается заново в каноническом виде,
-и **`//`-комментарии вместе с вашим форматированием пропадают**. Пока схема на графе не менялась
-(двигаете таблицы, рисуете рамки), ваш текст остаётся как есть.
+Worth knowing: when an edit on the graph changes the schema, the text is rewritten in its canonical form and
+**`//` comments and your formatting are lost**. As long as the schema on the graph is unchanged (you move
+tables, draw frames), your text stays as it is.
 
-Устройство (`src/blueprint/`, `src/App.jsx`):
+How it is built (`src/blueprint/`, `src/App.jsx`):
 
-| Схема | Граф blueprintsjs |
+| Schema | blueprintsjs graph |
 |---|---|
-| таблица | нода `db.table` (`props`: `name`, `note`, `fields`, `indexes`) |
-| поле | пины ноды: вход и выход с id = имя поля |
-| `field.ref = { table, column }` | `link { from: [родитель, поле], to: [ребёнок, поле] }` |
-| позиция таблицы | `node.pos`, хранится по имени таблицы |
+| a table | a `db.table` node (`props`: `name`, `note`, `fields`, `indexes`) |
+| a field | the node's pins: an input and an output with the id = the field name |
+| `field.ref = { table, column }` | `link { type: 'db.ref', from: [parent, field], to: [child, field] }` |
+| a table position | `node.pos`, stored by table name |
 
-Нода — «display-only»: у неё нет `compile`, схема экспортируется нашим кодом, а не компилятором
-blueprintsjs в JavaScript.
+The node is "display-only": it has no `compile`; the schema is exported by our code, not compiled to JavaScript
+by blueprintsjs. The node, its pins and its translations live in the `@blueprintsjs/db` package.
 
-## Экспорт
+## Export
 
 ### SQL — `src/export/toSql.js`
 
-MySQL-стиль: идентификаторы в обратных кавычках, `AUTO_INCREMENT`, `COMMENT` у столбцов.
-Порядок: `CREATE TABLE` → `CREATE INDEX` → `ALTER TABLE … ADD CONSTRAINT … FOREIGN KEY` →
-`INSERT`. Внешние ключи добавляются после создания всех таблиц, поэтому порядок таблиц в тексте
-не важен. Заметка таблицы — комментарий `-- …` над `CREATE TABLE`.
+MySQL style: identifiers in backticks, `AUTO_INCREMENT`, `COMMENT` on columns. Order: `CREATE TABLE` →
+`CREATE INDEX` → `ALTER TABLE … ADD CONSTRAINT … FOREIGN KEY` → `INSERT`. Foreign keys are added after all
+tables are created, so the order of tables in the text does not matter. A table note is a `-- …` comment above
+`CREATE TABLE`.
 
-Показывается отформатированным: код форматтера и подсветки скопирован из проекта `formatter`
-(`src/lib/sqlFormatter.ts`, `highlightSql.ts`, `highlightTypes.ts` — отличаются от оригиналов только
-объявлением двух типов вместо импорта). Нужная зависимость — `sql-formatter`. Если форматтер не смог
-разобрать SQL, показывается неформатированный текст и причина. Кнопки справа сверху копируют код или
-скачивают `schema.sql`.
+It is shown formatted: the formatter and highlighter code is copied from the `formatter` project
+(`src/lib/sqlFormatter.ts`, `highlightSql.ts`, `highlightTypes.ts` — they differ from the originals only by the
+declaration of two types instead of an import). The dependency needed is `sql-formatter`. If the formatter could
+not parse the SQL, the unformatted text is shown together with the reason. The buttons at the top right copy the
+code or download `schema.sql`.
 
 ### Laravel migrations — `src/export/toLaravel.js`
 
-Анонимные классы миграций (Laravel 9+), по файлу на таблицу
-(`2026_11_17_000000_create_users_table.php`, …); у файлов есть кнопки копирования и скачивания.
-Таблицы идут так, чтобы родительская создавалась раньше дочерней.
+Anonymous migration classes (Laravel 9+), one file per table (`2026_11_17_000000_create_users_table.php`, …);
+the files have copy and download buttons. Tables are ordered so that a parent is created before its children.
 
-| В схеме | В миграции |
+| In the schema | In the migration |
 |---|---|
-| `id int [pk, increment]` (или `bigint`) | `$table->id()` |
-| поле со ссылкой на такой `id` | `$table->foreignId('x')->constrained('таблица')` |
-| поле со ссылкой на любое другое поле | колонка своего типа + `$table->foreign('x')->references('c')->on('t')` |
-| нет `not null` и не `pk` | `->nullable()` |
+| `id int [pk, increment]` (or `bigint`) | `$table->id()` |
+| a field referencing such an `id` | `$table->foreignId('x')->constrained('table')` |
+| a field referencing any other field | a column of its own type + `$table->foreign('x')->references('c')->on('t')` |
+| no `not null` and not `pk` | `->nullable()` |
 | `unique` / `note` | `->unique()` / `->comment('…')` |
 | `indexes { … }` | `$table->index([…])` / `$table->unique([…])` |
-| составной `pk` | `$table->primary([…])` |
+| composite `pk` | `$table->primary([…])` |
 
-`foreignId()` — это `unsignedBigInteger`, поэтому он используется только для ссылок на
-автоинкрементный `id`; для остальных ссылок тип колонки совпадает с типом поля, на которое она
-ссылается (иначе MySQL не создаст ключ). Если таблицы ссылаются друг на друга по кругу, внешние ключи,
-которые нельзя создать сразу, выносятся в последнюю миграцию `…_add_foreign_keys_to_tables.php`.
-Таблица, ссылающаяся на саму себя, дополнительной миграции не требует.
+`foreignId()` is an `unsignedBigInteger`, so it is used only for references to an auto-increment `id`; for other
+references the column type matches the type of the field it references (otherwise MySQL cannot create the key).
+If tables reference each other in a cycle, the foreign keys that cannot be created right away are moved to the
+last migration, `…_add_foreign_keys_to_tables.php`. A table referencing itself needs no extra migration.
 
-## Структура проекта
+## Project structure
 
 ```
 src/
   i18n/
-    translations.js    словари en / ru, множественные числа, определение языка
-    LanguageContext.jsx · issues.js (перевод сообщений об ошибках) · editorText.js (тексты графа)
+    translations.js    en / ru dictionaries, plural forms, language detection
+    LanguageContext.jsx · issues.js (translation of error messages) · editorText.js (graph texts)
   theme/
-    ThemeModeContext.jsx   светлая / тёмная тема, запоминание
-  Providers.jsx        язык + тема + Primer для всего приложения
+    ThemeModeContext.jsx   light / dark theme, remembered
+  Providers.jsx        language + theme + Primer for the whole app
   dsl/
-    parser.js          текст → схема (+ разбор блоков Fields/Indexes для графа)
-    serializer.js      схема → текст
-    validate.js        смысловые проверки схемы
-    types.js           типы полей: DSL → SQL / Laravel
-    sampleSchema.js    пример (интернет-магазин)
+    parser.js          text → schema (+ parsing of the Fields/Indexes blocks for the graph)
+    serializer.js      schema → text
+    validate.js        semantic checks of the schema
+    types.js           field types: DSL → SQL / Laravel
+    sampleSchema.js    the example (an online shop)
   blueprint/
-    convert.js         схема ⇄ blueprint, отпечаток схемы, раскладка, проблемы графа
-    schemaEditor.js    сборка GraphEditor с @blueprintsjs/db (без React; проверено в jsdom)
+    convert.js         schema ⇄ blueprint, schema fingerprint, layout, graph problems
+    schemaEditor.js    building the GraphEditor with @blueprintsjs/db (no React; tested in jsdom)
   export/
     toSql.js · toLaravel.js · order.js
   lib/
-    sqlFormatter.ts · highlightSql.ts · highlightTypes.ts   ← из проекта formatter
+    sqlFormatter.ts · highlightSql.ts · highlightTypes.ts   ← from the formatter project
   components/
     TopMenu.jsx · DslEditorPanel.jsx · SchemaCanvas.jsx · ExportPanel.jsx · CodeBlock.jsx
-  App.jsx              состояние, синхронизация текст ⇄ граф, раскладка панелей
-test/                  node:test (см. ниже)
+  App.jsx              state, text ⇄ graph sync, panel layout
+test/                  node:test (see below)
 ```
 
-## Тесты
+## Tests
 
 ```bash
 npm test
 ```
 
-`node --test` + `jsdom`: разбор и запись DSL, проверки, SQL и Laravel (в том числе циклы и
-самоссылки), конвертеры схема ⇄ blueprint, настоящий `GraphEditor` из `@blueprintsjs/editor` в jsdom (строки-поля,
-провода, правка полей, переименование, отмена, палитра), словари и переводы (полнота ключей, падежи
-счёта, перевод всех сообщений разбора), переключение темы редактора и русский редактор.
+`node --test` + `jsdom`: parsing and writing the DSL, checks, SQL and Laravel (including cycles and
+self-references), the schema ⇄ blueprint converters, the real `GraphEditor` from `@blueprintsjs/editor` in jsdom
+(field rows, wires, editing fields, renaming, undo, the palette), dictionaries and translations (completeness of
+keys, plural forms, translation of every parse message), theme switching of the editor and the Russian editor.
+The nodes themselves are tested in the monorepo (`packages/db/test`).
 
-## Ограничения и что можно улучшить
+## Limitations and ideas
 
-- Провод внутри одной таблицы редактор blueprintsjs нарисовать не даёт, поэтому ссылку таблицы на
-  саму себя (`parent_id int [ref: > categories.id]` внутри `categories`) пишут в DSL: на графе она
-  рисуется, но создать её мышью нельзя.
-- Имя поля — это id пина. Переименование поля в настройке **Fields** убирает его провод (его нужно
-  провести заново). В тексте DSL поле сохраняет свою собственную ссылку, но ссылки *на* переименованное
-  поле нужно поправить самим (редактор покажет ошибку). Колонки `Records` при переименовании поля
-  на графе не обновляются — это тоже будет видно как ошибка в DSL.
-- Не поддерживаются: `ref: -`, отдельные `Ref:` и `TableGroup`, `default`, `ON DELETE/UPDATE`,
-  `PostgreSQL`-диалект SQL.
-- Список полей таблицы редактируется текстом (`Fields`), потому что встроенный редактор `pins`
-  в blueprintsjs знает только типы пинов, а не типы колонок.
-- Для blueprintsjs пригодились бы: настройка-редактор списка со своими колонками, способ добавить
-  проблемы приложения (сейчас `GraphState.diagnostics` оборачивается в `schemaEditor.js`), метод для подмены
-  графа в уже открытом редакторе (сейчас редактор пересоздаётся) и событие об окончании
-  перетаскивания узлов с флагом «изменилась только раскладка».
-- Primer: стоит `@primer/react` 36.x, потому что в 38 убраны `Box`/`sx`; React — 18, так как Primer 36
-  объявляет его peer-зависимостью.
+- The blueprintsjs editor does not let you draw a wire inside one table, so a table referencing itself
+  (`parent_id int [ref: > categories.id]` inside `categories`) is written in the DSL: it is drawn on the graph,
+  but it cannot be created with the mouse.
+- A field name is the id of a pin. Renaming a field in the **Fields** setting removes its wire (draw it again).
+  In the DSL text a field keeps its own reference, but references *to* a renamed field have to be fixed by hand
+  (the editor will show an error). `Records` columns are not updated when a field is renamed on the graph — that
+  also shows up as an error in the DSL.
+- Not supported: `ref: -`, standalone `Ref:` and `TableGroup`, `default`, `ON DELETE/UPDATE`, the `PostgreSQL`
+  SQL dialect.
+- The field list of a table is edited as text (`Fields`), because the built-in `pins` editor of blueprintsjs
+  knows only pin types, not column types.
+- Things blueprintsjs could use: a setting editor for a list with its own columns, a way to add the app's own
+  problems (today `GraphState.diagnostics` is wrapped in `schemaEditor.js`), a method to replace the graph of an
+  open editor (today the editor is re-created) and an event for the end of a node drag with a "layout only
+  changed" flag.
+- Primer: `@primer/react` 36.x is used because 38 removed `Box` / `sx`; React is 18 because Primer 36 declares it
+  as a peer dependency.
