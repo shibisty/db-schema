@@ -1,7 +1,5 @@
 # DB Schema Designer
 
-[Русская версия](README.md) · English
-
 An editor for database schemas. The schema is written as text in a DBML-like language (left pane),
 drawn as a graph of tables and relations with **blueprintsjs** (centre) and exported to
 **SQL** and **Laravel migrations** (right). You can edit the schema as text or with the mouse on the
